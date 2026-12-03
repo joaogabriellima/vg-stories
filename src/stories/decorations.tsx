@@ -118,7 +118,7 @@ export function Brand({ guild, palette }: { guild: Guild; palette: Palette }) {
   );
 }
 
-/** @ do Instagram, no rodapé. */
+/** Instagram da guild, no rodapé: o ícone já diz que é Instagram, então sem "@". */
 export function Handle({ handle, palette }: { handle: string; palette: Palette }) {
   const clean = handle.trim().replace(/^@+/, "");
   if (!clean) return <div />;
@@ -129,7 +129,7 @@ export function Handle({ handle, palette }: { handle: string; palette: Palette }
         <circle cx="12" cy="12" r="4.2" />
         <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
       </svg>
-      @{clean}
+      {clean}
     </div>
   );
 }
