@@ -1,23 +1,27 @@
 import { Handle, Kicker, Photo } from "../decorations";
 import { display, PALETTES, STORY_H, STORY_W } from "../theme";
+import { fitBox, ratioValue } from "../photo-crop-math";
 import type { Guild, StoryDataMap } from "../types";
 import { Frame } from "./frame";
 
+/** Tamanho da foto do meio: o formato escolhido, o maior possível dentro de 880 × 780 (assim título, frase e @ cabem na área segura). */
+export function backdropPhotoSize(data: StoryDataMap["backdrop"]) {
+  if (!data.photo) return { w: 760, h: 760 };
+  return fitBox(ratioValue(data.ratio, data.photo), 880, 780);
+}
+
 /**
  * Foto dupla: a foto cobre o story inteiro, desfocada e coberta pela cor do
- * tema, e aparece de novo no meio, inteira (sem cortes) e com moldura.
+ * tema, e aparece de novo no meio, com moldura, no formato escolhido.
  */
 export function BackdropStory({ data, guild }: { data: StoryDataMap["backdrop"]; guild: Guild }) {
   const p = PALETTES[data.theme];
   const photo = data.photo;
+  const size = backdropPhotoSize(data);
   const background = photo && (
     <div aria-hidden style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
       {/* Um pouco maior que o story para o desfoque não deixar borda clara. */}
-      <img
-        src={photo.url}
-        alt=""
-        style={{ position: "absolute", left: -60, top: -60, width: STORY_W + 120, height: STORY_H + 120, objectFit: "cover", filter: "blur(10px)" }}
-      />
+      <Photo photo={photo} palette={p} style={{ position: "absolute", left: -60, top: -60, width: STORY_W + 120, height: STORY_H + 120, filter: "blur(10px)" }} />
       <div style={{ position: "absolute", inset: 0, background: p.bg, opacity: data.overlay / 100 }} />
     </div>
   );
@@ -27,12 +31,7 @@ export function BackdropStory({ data, guild }: { data: StoryDataMap["backdrop"];
       <Kicker text={data.kicker} palette={p} />
 
       <div style={{ padding: 14, background: p.line, borderRadius: 30, boxShadow: `0 40px 90px ${p.shadow}` }}>
-        {photo ? (
-          // Largura e altura automáticas, limitadas: a foto aparece inteira, na proporção dela.
-          <img src={photo.url} alt={photo.alt ?? ""} style={{ display: "block", maxWidth: 880, maxHeight: 860, width: "auto", height: "auto", borderRadius: 18 }} />
-        ) : (
-          <Photo url={undefined} palette={p} style={{ width: 760, height: 760, borderRadius: 18 }} />
-        )}
+        <Photo photo={photo} palette={p} style={{ width: size.w, height: size.h, borderRadius: 18 }} />
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>

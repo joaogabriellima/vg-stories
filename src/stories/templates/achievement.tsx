@@ -3,12 +3,16 @@ import { display, PALETTES } from "../theme";
 import type { Guild, StoryDataMap } from "../types";
 import { Frame } from "./frame";
 
+/** Tamanho da foto: encolhe quando há detalhes e frase, para tudo caber na área segura. */
+export function achievementPhotoSize(data: StoryDataMap["achievement"]) {
+  const hasDetails = data.details.some((d) => d.label.trim() || d.value.trim());
+  return { w: 640, h: (hasDetails ? 700 : 800) - (data.text.trim() ? 150 : 0) };
+}
+
 export function AchievementStory({ data, guild }: { data: StoryDataMap["achievement"]; guild: Guild }) {
   const p = PALETTES[data.theme];
   const details = data.details.filter((d) => d.label.trim() || d.value.trim());
-  const text = data.text.trim();
-  // A frase ocupa espaço: a foto encolhe para tudo caber na área segura.
-  const photoH = (details.length ? 700 : 800) - (text ? 150 : 0);
+  const { h: photoH } = achievementPhotoSize(data);
   return (
     <Frame palette={p}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
@@ -18,8 +22,7 @@ export function AchievementStory({ data, guild }: { data: StoryDataMap["achievem
 
       <div style={{ padding: 20, background: p.line, borderRadius: "380px 380px 40px 40px", boxShadow: `0 36px 70px ${p.shadow}` }}>
         <Photo
-          url={data.photo?.url}
-          alt={data.photo?.alt}
+          photo={data.photo}
           palette={p}
           style={{ width: 640, height: photoH, borderRadius: "360px 360px 26px 26px" }}
         />
@@ -53,7 +56,7 @@ export function AchievementStory({ data, guild }: { data: StoryDataMap["achievem
         <Divider color={p.line} width={440} />
       )}
 
-      {text && <p style={{ fontSize: 40, lineHeight: 1.3, color: p.muted, margin: 0, maxWidth: 840 }}>{text}</p>}
+      {data.text.trim() && <p style={{ fontSize: 40, lineHeight: 1.3, color: p.muted, margin: 0, maxWidth: 840 }}>{data.text.trim()}</p>}
 
       <Handle handle={guild.handle} palette={p} />
     </Frame>

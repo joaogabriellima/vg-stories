@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { Handle, Photo } from "../decorations";
 import { display, PALETTES, type Palette } from "../theme";
-import type { Guild, StoryDataMap } from "../types";
+import type { Guild, Photo as PhotoT, StoryDataMap } from "../types";
 import { Frame } from "./frame";
 
 type Slot = { left: number; top: number; size: number; rotate: number };
@@ -26,7 +26,7 @@ const LAYOUTS: Record<number, Slot[]> = {
   ],
 };
 
-function Polaroid({ slot, url, alt, palette }: { slot: Slot; url?: string; alt?: string; palette: Palette }) {
+function Polaroid({ slot, photo, palette }: { slot: Slot; photo: PhotoT | undefined; palette: Palette }) {
   const pin: CSSProperties = {
     position: "absolute",
     top: -16,
@@ -51,7 +51,7 @@ function Polaroid({ slot, url, alt, palette }: { slot: Slot; url?: string; alt?:
         boxShadow: `0 24px 50px ${palette.shadow}`,
       }}
     >
-      <Photo url={url} alt={alt} palette={palette} style={{ width: slot.size, height: slot.size }} />
+      <Photo photo={photo} palette={palette} style={{ width: slot.size, height: slot.size }} />
       <div style={pin} />
     </div>
   );
@@ -68,7 +68,7 @@ export function MosaicStory({ data, guild }: { data: StoryDataMap["mosaic"]; gui
       </div>
       <div style={{ position: "relative", width: 900, height: 860 }}>
         {LAYOUTS[count].map((slot, i) => (
-          <Polaroid key={i} slot={slot} url={data.photos[i]?.url} alt={data.photos[i]?.alt} palette={p} />
+          <Polaroid key={i} slot={slot} photo={data.photos[i]} palette={p} />
         ))}
       </div>
       <Handle handle={guild.handle} palette={p} />

@@ -1,7 +1,8 @@
-import { ImagePlus, X } from "lucide-react";
+import { Crop, ImagePlus, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { imageFileToDataUrl } from "../lib/images";
 import { Button } from "../ui";
+import { PhotoCrop } from "./photo-crop";
 import type { Photo } from "./types";
 
 /** Importa uma foto do aparelho. Fica só no navegador, nada é enviado. */
@@ -10,12 +11,19 @@ export function PhotoField({
   value,
   onChange,
   maxSize = 1600,
+  aspect,
+  round,
 }: {
   label: string;
   value: Photo | null;
   onChange: (photo: Photo | null) => void;
   maxSize?: number;
+  /** Proporção (largura / altura) da moldura no story. Com ela, aparece o ajuste de enquadramento. */
+  aspect?: number;
+  /** A moldura é redonda. */
+  round?: boolean;
 }) {
+  const [cropping, setCropping] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +33,8 @@ export function PhotoField({
     setBusy(true);
     setError(null);
     try {
-      onChange({ url: await imageFileToDataUrl(file, maxSize), alt: file.name.replace(/\.[^.]+$/, "") });
+      const img = await imageFileToDataUrl(file, maxSize);
+      onChange({ url: img.url, w: img.width, h: img.height, alt: file.name.replace(/\.[^.]+$/, "") });
     } catch {
       setError("Não foi possível ler essa imagem.");
     } finally {
@@ -56,6 +65,11 @@ export function PhotoField({
           <Button variant="secondary" size="sm" onClick={pick} disabled={busy}>
             {busy ? "Carregando…" : value ? "Trocar foto" : "Importar foto"}
           </Button>
+          {value && aspect && (
+            <Button variant={cropping ? "soft" : "ghost"} size="sm" onClick={() => setCropping((c) => !c)} aria-expanded={cropping}>
+              <Crop /> {cropping ? "Fechar ajuste" : "Ajustar enquadramento"}
+            </Button>
+          )}
           {value && (
             <Button variant="ghost" size="sm" onClick={() => onChange(null)}>
               <X /> Remover
@@ -63,6 +77,7 @@ export function PhotoField({
           )}
         </div>
       </div>
+      {value && aspect && cropping && <PhotoCrop photo={value} aspect={aspect} round={round} onChange={onChange} />}
       {error && <p className="text-sm text-red-700">{error}</p>}
     </div>
   );

@@ -15,7 +15,16 @@ export const TEMPLATE_INFO: Record<Template, { label: string; hint: string }> = 
 export const THEMES = ["floresta", "pergaminho", "terracota", "chope", "noite"] as const;
 export type Theme = (typeof THEMES)[number];
 
-export type Photo = { url: string; alt?: string };
+/**
+ * Uma foto importada. w/h: tamanho em px (para saber a proporção).
+ * x/y: qual parte aparece quando a foto é maior que a moldura (0 a 100, 50 = centro).
+ * zoom: 1 = a foto só cobre a moldura; até 3.
+ */
+export type Photo = { url: string; alt?: string; w?: number; h?: number; x?: number; y?: number; zoom?: number };
+
+/** Formato da foto nos layouts que deixam escolher. "original" mantém a proporção da foto. */
+export const RATIOS = ["original", "1:1", "4:5", "4:3", "16:9"] as const;
+export type Ratio = (typeof RATIOS)[number];
 export type Detail = { id: string; label: string; value: string };
 
 type Base = { theme: Theme };
@@ -24,9 +33,9 @@ export type StoryDataMap = {
   highlight: Base & { photo: Photo | null; title: string; text: string; seal: boolean; sealText: string };
   achievement: Base & { kicker: string; photo: Photo | null; title: string; details: Detail[]; text: string };
   spotlight: Base & { photo: Photo | null; kicker: string; title: string; text: string };
-  wide: Base & { photo: Photo | null; kicker: string; title: string; text: string };
+  wide: Base & { photo: Photo | null; kicker: string; title: string; text: string; ratio: Ratio };
   /** overlay: quanto a cor do tema cobre a foto de fundo, de 0 a 100. */
-  backdrop: Base & { photo: Photo | null; kicker: string; title: string; text: string; overlay: number };
+  backdrop: Base & { photo: Photo | null; kicker: string; title: string; text: string; overlay: number; ratio: Ratio };
   mosaic: Base & { title: string; subtitle: string; photos: Photo[] };
   notice: Base & { kicker: string; title: string; text: string; cta: string };
   event: Base & { title: string; date: string; time: string; place: string; notes: string; photo: Photo | null };

@@ -1,9 +1,13 @@
 import { Plus, Trash2 } from "lucide-react";
 import { cn } from "../lib/export-image";
-import { Button, Checkbox, Field, Input, Textarea } from "../ui";
+import { Button, Checkbox, Field, Input, Segmented, Textarea } from "../ui";
 import { PhotoField } from "./photo-field";
 import { PALETTES, THEME_LABEL } from "./theme";
-import { THEMES, type Story, type StoryDataMap, type Template, type Theme } from "./types";
+import { achievementPhotoSize } from "./templates/achievement";
+import { backdropPhotoSize } from "./templates/backdrop";
+import { SPOTLIGHT_ASPECT } from "./templates/spotlight";
+import { widePhotoSize } from "./templates/wide";
+import { THEMES, type Ratio, type Story, type StoryDataMap, type Template, type Theme } from "./types";
 
 type FormProps<K extends Template> = { data: StoryDataMap[K]; onChange: (data: StoryDataMap[K]) => void };
 
@@ -28,6 +32,8 @@ export function StoryForm({ story, onChange }: { story: Story; onChange: (story:
       return <EventForm data={story.data} onChange={(data) => onChange({ template: "event", data })} />;
   }
 }
+
+const aspectOf = (size: { w: number; h: number }) => size.w / size.h;
 
 function useSet<T extends object>(data: T, onChange: (data: T) => void) {
   return <K extends keyof T>(key: K, value: T[K]) => onChange({ ...data, [key]: value });
@@ -80,7 +86,7 @@ function HighlightForm({ data, onChange }: FormProps<"highlight">) {
   return (
     <div className="flex flex-col gap-4">
       <ThemePicker value={data.theme} onChange={(t) => set("theme", t)} />
-      <PhotoField label="Foto" value={data.photo} onChange={(v) => set("photo", v)} />
+      <PhotoField label="Foto" aspect={1} value={data.photo} onChange={(v) => set("photo", v)} />
       <TextField label="Título" max={60} value={data.title} onChange={(v) => set("title", v)} />
       <LongTextField label="Frase" max={180} value={data.text} onChange={(v) => set("text", v)} />
       <Checkbox label="Mostrar selo" checked={data.seal} onChange={(e) => set("seal", e.target.checked)} />
@@ -90,13 +96,38 @@ function HighlightForm({ data, onChange }: FormProps<"highlight">) {
 }
 
 /** Campos comuns aos modelos de foto grande: tema, foto, faixa, título e frase. */
-function PhotoStoryFields<T extends StoryDataMap["spotlight"]>({ data, onChange, photoHint }: { data: T; onChange: (data: T) => void; photoHint: string }) {
+function PhotoStoryFields<T extends StoryDataMap["spotlight"]>({
+  data,
+  onChange,
+  photoHint,
+  aspect,
+  ratios,
+}: {
+  data: T;
+  onChange: (data: T) => void;
+  photoHint: string;
+  aspect: number;
+  /** Formatos que o layout oferece (só nos que deixam escolher). */
+  ratios?: { value: Ratio; label: string }[];
+}) {
   const set = useSet(data, onChange);
   return (
     <>
       <ThemePicker value={data.theme} onChange={(t) => set("theme", t)} />
-      <PhotoField label="Foto" value={data.photo} onChange={(v) => set("photo", v)} />
+      <PhotoField label="Foto" aspect={aspect} value={data.photo} onChange={(v) => set("photo", v)} />
       <p className="-mt-2 text-xs text-cinza">{photoHint}</p>
+      {ratios && "ratio" in data && data.photo && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm font-bold text-tinta">Formato da foto</span>
+          <Segmented
+            name="ratio"
+            legend="Formato da foto"
+            value={data.ratio as Ratio}
+            onChange={(ratio) => onChange({ ...data, ratio })}
+            options={ratios}
+          />
+        </div>
+      )}
       <TextField label="Faixa" optional max={30} hint="Ex.: Boss derrotado" value={data.kicker} onChange={(v) => set("kicker", v)} />
       <TextField label="Título" max={40} value={data.title} onChange={(v) => set("title", v)} />
       <LongTextField label="Frase" max={120} value={data.text} onChange={(v) => set("text", v)} />
@@ -107,7 +138,7 @@ function PhotoStoryFields<T extends StoryDataMap["spotlight"]>({ data, onChange,
 function SpotlightForm(props: FormProps<"spotlight">) {
   return (
     <div className="flex flex-col gap-4">
-      <PhotoStoryFields {...props} photoHint="Fotos em pé ou quadradas ficam melhores. As bordas podem ser cortadas." />
+      <PhotoStoryFields {...props} aspect={SPOTLIGHT_ASPECT} photoHint="Fotos em pé ou quadradas ficam melhores. Use o ajuste para escolher o que aparece." />
     </div>
   );
 }
@@ -115,7 +146,15 @@ function SpotlightForm(props: FormProps<"spotlight">) {
 function WideForm(props: FormProps<"wide">) {
   return (
     <div className="flex flex-col gap-4">
-      <PhotoStoryFields {...props} photoHint="Feito para prints deitados do jogo: a foto aparece inteira, de ponta a ponta." />
+      <PhotoStoryFields
+        {...props}
+        aspect={aspectOf(widePhotoSize(props.data))}
+        ratios={[
+          { value: "original", label: "Original" },
+          { value: "16:9", label: "16:9" },
+        ]}
+        photoHint="Feito para prints deitados do jogo: a foto vai de ponta a ponta."
+      />
     </div>
   );
 }
@@ -124,7 +163,16 @@ function BackdropForm(props: FormProps<"backdrop">) {
   const { data, onChange } = props;
   return (
     <div className="flex flex-col gap-4">
-      <PhotoStoryFields {...props} photoHint="A mesma foto vai no fundo (desfocada) e no meio (inteira)." />
+      <PhotoStoryFields
+        {...props}
+        aspect={aspectOf(backdropPhotoSize(props.data))}
+        ratios={[
+          { value: "original", label: "Original" },
+          { value: "1:1", label: "Quadrado" },
+          { value: "4:5", label: "Em pé" },
+        ]}
+        photoHint="A mesma foto vai no fundo (desfocada) e no meio, com moldura."
+      />
       {data.photo && (
         <Field label="Cor por cima do fundo" hint={`${data.overlay}%`}>
           {(p) => (
@@ -154,7 +202,7 @@ function AchievementForm({ data, onChange }: FormProps<"achievement">) {
       <ThemePicker value={data.theme} onChange={(t) => set("theme", t)} />
       <TextField label="Selo" optional max={30} hint="Ex.: Level up!, Novo membro" value={data.kicker} onChange={(v) => set("kicker", v)} />
       <TextField label="Título" max={40} hint="Ex.: nome do char" value={data.title} onChange={(v) => set("title", v)} />
-      <PhotoField label="Foto" value={data.photo} onChange={(v) => set("photo", v)} />
+      <PhotoField label="Foto" aspect={aspectOf(achievementPhotoSize(data))} value={data.photo} onChange={(v) => set("photo", v)} />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-sm font-bold text-tinta">Detalhes (até 3)</legend>
         {data.details.map((d, i) => (
@@ -190,6 +238,7 @@ function MosaicForm({ data, onChange }: FormProps<"mosaic">) {
           <PhotoField
             key={i}
             label={`Foto ${i + 1}`}
+            aspect={1}
             value={data.photos[i] ?? null}
             onChange={(photo) => {
               const photos = [...data.photos];
@@ -229,7 +278,7 @@ function EventForm({ data, onChange }: FormProps<"event">) {
       </div>
       <TextField label="Local" optional max={60} value={data.place} onChange={(v) => set("place", v)} />
       <LongTextField label="Observações" max={160} value={data.notes} onChange={(v) => set("notes", v)} />
-      <PhotoField label="Foto" value={data.photo} onChange={(v) => set("photo", v)} />
+      <PhotoField label="Foto" aspect={1} round value={data.photo} onChange={(v) => set("photo", v)} />
     </div>
   );
 }

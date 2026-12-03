@@ -10,7 +10,7 @@ export function HighlightStory({ data, guild }: { data: StoryDataMap["highlight"
       <Brand guild={guild} palette={p} />
       <div style={{ position: "relative", marginTop: 10 }}>
         <div style={{ padding: 22, background: p.line, borderRadius: 40, transform: "rotate(-2deg)", boxShadow: `0 40px 80px ${p.shadow}` }}>
-          <Photo url={data.photo?.url} alt={data.photo?.alt} palette={p} style={{ width: 700, height: 700, borderRadius: 24 }} />
+          <Photo photo={data.photo} palette={p} style={{ width: 700, height: 700, borderRadius: 24 }} />
         </div>
         {data.seal && data.sealText.trim() && (
           <div style={{ position: "absolute", right: -70, bottom: -60, transform: "rotate(12deg)" }}>

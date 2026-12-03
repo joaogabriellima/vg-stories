@@ -6,6 +6,9 @@ import { Frame } from "./frame";
 /** Altura da foto: vai do topo do story até um pouco abaixo da metade. */
 const PHOTO_H = 1220;
 
+/** Proporção da moldura da foto (para o ajuste de enquadramento). */
+export const SPOTLIGHT_ASPECT = STORY_W / PHOTO_H;
+
 /**
  * Foto grande: a foto ocupa toda a parte de cima do story, de ponta a ponta,
  * e some no fundo com um degradê. Os textos ficam embaixo, na área segura.
@@ -15,7 +18,7 @@ export function SpotlightStory({ data, guild }: { data: StoryDataMap["spotlight"
   const p = PALETTES[data.theme];
   const background = (
     <div aria-hidden style={{ position: "absolute", left: 0, top: 0, width: STORY_W, height: PHOTO_H }}>
-      <Photo url={data.photo?.url} alt={data.photo?.alt} palette={p} style={{ width: STORY_W, height: PHOTO_H }} />
+      <Photo photo={data.photo} palette={p} style={{ width: STORY_W, height: PHOTO_H }} />
       <div style={{ position: "absolute", inset: 0, background: `linear-gradient(to bottom, transparent 55%, ${p.bg} 100%)` }} />
     </div>
   );

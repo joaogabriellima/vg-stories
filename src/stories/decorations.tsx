@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { BRAND, display, type Palette } from "./theme";
-import type { Guild } from "./types";
+import { cropOf } from "./photo-crop-math";
+import type { Guild, Photo as PhotoT } from "./types";
 
 /** Textura de pontinhos e sombra nas bordas. */
 export function Backdrop({ palette }: { palette: Palette }) {
@@ -151,9 +152,17 @@ export function Handle({ handle, palette }: { handle: string; palette: Palette }
   );
 }
 
-/** Foto em <img> simples (o html-to-image precisa), com emblema quando não há foto. */
-export function Photo({ url, alt, palette, style }: { url: string | undefined; alt?: string; palette: Palette; style?: CSSProperties }) {
-  if (!url) {
+/**
+ * Foto preenchendo a moldura (style: largura, altura, cantos…), com o
+ * enquadramento escolhido (posição e zoom). Sem foto, mostra o emblema.
+ *
+ * Como funciona: a <img> tem o tamanho da moldura vezes o zoom, cobre esse
+ * espaço com object-fit e é deslocada pela mesma porcentagem. Assim x/y = 0
+ * mostra a borda esquerda/de cima, 100 a direita/de baixo, e o zoom nunca
+ * deixa aparecer espaço vazio. É só CSS (o html-to-image copia igual no PNG).
+ */
+export function Photo({ photo, palette, style }: { photo: PhotoT | null | undefined; palette: Palette; style?: CSSProperties }) {
+  if (!photo) {
     return (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", background: palette.surface, ...style }}>
         <div style={{ opacity: 0.9 }}>
@@ -162,5 +171,32 @@ export function Photo({ url, alt, palette, style }: { url: string | undefined; a
       </div>
     );
   }
-  return <img src={url} alt={alt ?? ""} style={{ objectFit: "cover", display: "block", ...style }} />;
+  return (
+    <div style={{ position: "relative", overflow: "hidden", ...style }}>
+      <CroppedImage photo={photo} />
+    </div>
+  );
+}
+
+/** A <img> enquadrada; o elemento pai define a moldura (position relative + overflow hidden). */
+export function CroppedImage({ photo }: { photo: PhotoT }) {
+  const { x, y, zoom } = cropOf(photo);
+  return (
+    <img
+      src={photo.url}
+      alt={photo.alt ?? ""}
+      draggable={false}
+      style={{
+        position: "absolute",
+        left: `${-(zoom - 1) * x}%`,
+        top: `${-(zoom - 1) * y}%`,
+        width: `${zoom * 100}%`,
+        height: `${zoom * 100}%`,
+        maxWidth: "none",
+        objectFit: "cover",
+        objectPosition: `${x}% ${y}%`,
+        display: "block",
+      }}
+    />
+  );
 }

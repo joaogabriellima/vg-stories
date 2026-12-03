@@ -1,5 +1,6 @@
 import { Brand, Divider, Handle, Kicker, Photo } from "../decorations";
 import { display, PALETTES, STORY_W } from "../theme";
+import { ratioValue } from "../photo-crop-math";
 import type { Guild, StoryDataMap } from "../types";
 import { Frame } from "./frame";
 
@@ -7,11 +8,24 @@ import { Frame } from "./frame";
 const SIDE = 90;
 
 /**
+ * Altura máxima do print, para título, frase e @ continuarem na área segura.
+ * Acima disso a foto é cortada (dá para ajustar o enquadramento).
+ */
+const MAX_H = 680;
+
+/** Tamanho da foto: sempre a largura toda; a altura vem do formato escolhido. */
+export function widePhotoSize(data: StoryDataMap["wide"]) {
+  if (!data.photo) return { w: STORY_W, h: 640 };
+  return { w: STORY_W, h: Math.min(MAX_H, Math.round(STORY_W / ratioValue(data.ratio, data.photo))) };
+}
+
+/**
  * Print largo: feito para prints deitados do jogo. A foto vai de uma borda à
- * outra e mantém a proporção original (até 960 px de altura; além disso, corta).
+ * outra, no formato escolhido ("original" mantém a proporção da foto).
  */
 export function WideStory({ data, guild }: { data: StoryDataMap["wide"]; guild: Guild }) {
   const p = PALETTES[data.theme];
+  const size = widePhotoSize(data);
   const band = { height: 12, width: STORY_W, background: p.line };
 
   return (
@@ -25,18 +39,11 @@ export function WideStory({ data, guild }: { data: StoryDataMap["wide"]; guild: 
 
       <div style={{ margin: `0 -${SIDE}px`, boxShadow: `0 30px 60px ${p.shadow}` }}>
         <div style={band} />
-        {data.photo ? (
-          <img src={data.photo.url} alt={data.photo.alt ?? ""} style={{ display: "block", width: STORY_W, height: "auto", maxHeight: 960, objectFit: "cover" }} />
-        ) : (
-          <Photo url={undefined} palette={p} style={{ width: STORY_W, height: 640 }} />
-        )}
+        <Photo photo={data.photo} palette={p} style={{ width: size.w, height: size.h }} />
         <div style={band} />
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
-        {data.text && <p style={{ fontSize: 40, lineHeight: 1.3, color: p.muted, margin: 0, maxWidth: 860 }}>{data.text}</p>}
-        <Divider color={p.line} width={360} />
-      </div>
+      {data.text ? <p style={{ fontSize: 40, lineHeight: 1.3, color: p.muted, margin: 0, maxWidth: 860 }}>{data.text}</p> : <Divider color={p.line} width={360} />}
 
       <Handle handle={guild.handle} palette={p} />
     </Frame>

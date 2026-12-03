@@ -13,7 +13,7 @@ export function EventStory({ data, guild }: { data: StoryDataMap["event"]; guild
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 30 }}>
         {data.photo ? (
           <div style={{ padding: 12, background: p.line, borderRadius: 999, boxShadow: `0 20px 40px ${p.shadow}` }}>
-            <Photo url={data.photo.url} alt={data.photo.alt} palette={p} style={{ width: 280, height: 280, borderRadius: 999 }} />
+            <Photo photo={data.photo} palette={p} style={{ width: 280, height: 280, borderRadius: 999 }} />
           </div>
         ) : (
           <Brand guild={guild} palette={p} />

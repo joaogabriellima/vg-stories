@@ -5,10 +5,11 @@ export function fitWithin(width: number, height: number, maxSize: number) {
 }
 
 /**
- * Lê uma foto do computador/celular, reduz e devolve como data URL. Tudo
+ * Lê uma foto do computador/celular, reduz e devolve como data URL (com o
+ * tamanho final em px). Tudo
  * acontece no navegador: nada é enviado para servidor nenhum.
  */
-export async function imageFileToDataUrl(file: File, maxSize: number, quality = 0.85): Promise<string> {
+export async function imageFileToDataUrl(file: File, maxSize: number, quality = 0.85): Promise<{ url: string; width: number; height: number }> {
   if (!file.type.startsWith("image/")) throw new Error("Arquivo não é uma imagem");
   const bitmap = await createImageBitmap(file).catch(() => {
     throw new Error("Não foi possível ler a imagem");
@@ -22,5 +23,6 @@ export async function imageFileToDataUrl(file: File, maxSize: number, quality = 
   ctx.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
   const webp = canvas.toDataURL("image/webp", quality);
-  return webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality);
+  const url = webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality);
+  return { url, width, height };
 }
