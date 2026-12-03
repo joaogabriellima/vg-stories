@@ -1,0 +1,61 @@
+import { Divider, Handle, Kicker, Photo } from "../decorations";
+import { display, PALETTES } from "../theme";
+import type { Guild, StoryDataMap } from "../types";
+import { Frame } from "./frame";
+
+export function AchievementStory({ data, guild }: { data: StoryDataMap["achievement"]; guild: Guild }) {
+  const p = PALETTES[data.theme];
+  const details = data.details.filter((d) => d.label.trim() || d.value.trim());
+  const text = data.text.trim();
+  // A frase ocupa espaço: a foto encolhe para tudo caber na área segura.
+  const photoH = (details.length ? 700 : 800) - (text ? 150 : 0);
+  return (
+    <Frame palette={p}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
+        <Kicker text={data.kicker} palette={p} />
+        <h2 style={{ ...display, fontSize: data.title.length > 16 ? 76 : 92, margin: 0 }}>{data.title}</h2>
+      </div>
+
+      <div style={{ padding: 20, background: p.line, borderRadius: "380px 380px 40px 40px", boxShadow: `0 36px 70px ${p.shadow}` }}>
+        <Photo
+          url={data.photo?.url}
+          alt={data.photo?.alt}
+          palette={p}
+          style={{ width: 640, height: photoH, borderRadius: "360px 360px 26px 26px" }}
+        />
+      </div>
+
+      {details.length > 0 ? (
+        <div style={{ position: "relative", width: "100%", display: "flex", justifyContent: "center" }}>
+          <Divider color={p.line} width={860} style={{ position: "absolute", top: "50%", marginTop: -20 }} />
+          <div style={{ position: "relative", display: "flex", gap: 24, justifyContent: "center" }}>
+            {details.map((d) => (
+              <div
+                key={d.id}
+                style={{
+                  background: p.surface,
+                  color: p.surfaceInk,
+                  border: `4px solid ${p.line}`,
+                  borderRadius: 24,
+                  padding: "20px 28px",
+                  minWidth: 220,
+                  maxWidth: 290,
+                  boxShadow: `0 16px 30px ${p.shadow}`,
+                }}
+              >
+                <div style={{ fontSize: 24, fontWeight: 900, letterSpacing: "0.12em", textTransform: "uppercase", opacity: 0.7 }}>{d.label}</div>
+                <div style={{ ...display, fontSize: 38, marginTop: 6 }}>{d.value}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <Divider color={p.line} width={440} />
+      )}
+
+      {text && <p style={{ fontSize: 40, lineHeight: 1.3, color: p.muted, margin: 0, maxWidth: 840 }}>{text}</p>}
+
+      <Handle handle={guild.handle} palette={p} />
+    </Frame>
+  );
+}

@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/* Cores do app seguem o Manual de Identidade Visual da Valley Guardians. */
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-sans: "Nunito", system-ui, sans-serif;
+  --color-tinta: #143624;
+  --color-cinza: #5c6658;
+  --color-linha: #e2dbc6;
+  --color-papel: #f4f1e6;
+  --color-papel-escuro: #ebe5d2;
+  --color-ouro-600: #b8861d;
+  --color-ouro-700: #8e6414;
+  --color-ouro-800: #6b4b0f;
+}
+
+body {
+  background: var(--color-papel);
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+}
