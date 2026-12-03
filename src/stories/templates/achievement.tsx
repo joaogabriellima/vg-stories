@@ -1,20 +1,20 @@
 import { Divider, Handle, Kicker, Photo } from "../decorations";
-import { display, PALETTES } from "../theme";
+import { display, PALETTES, type Layout } from "../theme";
 import type { Guild, StoryDataMap } from "../types";
 import { Frame } from "./frame";
 
 /** Tamanho da foto: encolhe quando há detalhes e frase, para tudo caber na área segura. */
-export function achievementPhotoSize(data: StoryDataMap["achievement"]) {
+export function achievementPhotoSize(data: StoryDataMap["achievement"], layout: Layout) {
   const hasDetails = data.details.some((d) => d.label.trim() || d.value.trim());
-  return { w: 640, h: (hasDetails ? 700 : 800) - (data.text.trim() ? 150 : 0) };
+  return { w: 640, h: (hasDetails ? 700 : 800) - (data.text.trim() ? 150 : 0) - layout.shrink };
 }
 
-export function AchievementStory({ data, guild }: { data: StoryDataMap["achievement"]; guild: Guild }) {
+export function AchievementStory({ data, guild, layout }: { data: StoryDataMap["achievement"]; guild: Guild; layout: Layout }) {
   const p = PALETTES[data.theme];
   const details = data.details.filter((d) => d.label.trim() || d.value.trim());
-  const { h: photoH } = achievementPhotoSize(data);
+  const { h: photoH } = achievementPhotoSize(data, layout);
   return (
-    <Frame palette={p}>
+    <Frame palette={p} layout={layout}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
         <Kicker text={data.kicker} palette={p} />
         <h2 style={{ ...display, fontSize: data.title.length > 16 ? 76 : 92, margin: 0 }}>{data.title}</h2>

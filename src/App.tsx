@@ -5,11 +5,14 @@ import { DEFAULT_GUILD, PRESETS } from "./presets";
 import { ScaledStory } from "./stories/canvas";
 import { StoryForm } from "./stories/forms";
 import { PhotoField } from "./stories/photo-field";
-import { STORY_H, STORY_W } from "./stories/theme";
+import { FORMAT_INFO, FORMATS, LAYOUTS, type Format } from "./stories/theme";
 import { TEMPLATE_INFO, type Guild, type Preset } from "./stories/types";
 import { Button, Card, Checkbox, Field, Input, Segmented } from "./ui";
 
 const GUILD_KEY = "guild-stories:guild";
+
+/** Começo do nome do arquivo baixado, por formato. */
+const FILE_PREFIX: Record<Format, string> = { story: "story", square: "post-quadrado", portrait: "post-retrato" };
 
 /** Nome, @ e logo da guild ficam salvos no navegador de cada pessoa. */
 function useGuild() {
@@ -39,7 +42,7 @@ export function App() {
     <div className="min-h-dvh">
       <header className="border-b border-linha bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
-          <img src="/favicon.svg" alt="" className="size-9" />
+          <img src="/vg-emblem.png" alt="" className="size-9" />
           <span className="font-display text-xl font-bold text-tinta">Stories · Valley Guardians</span>
         </div>
       </header>
@@ -105,6 +108,8 @@ function Editor({ preset, guild, onBack }: { preset: Preset; guild: Guild; onBac
   const [story, setStory] = useState(preset.story);
   const [safeArea, setSafeArea] = useState(true);
   const [view, setView] = useState<"edit" | "preview">("edit");
+  const [format, setFormat] = useState<Format>("story");
+  const layout = LAYOUTS[format];
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -114,8 +119,8 @@ function Editor({ preset, guild, onBack }: { preset: Preset; guild: Guild; onBac
     setExporting(true);
     setError(null);
     try {
-      const png = await captureNode(canvasRef.current, { width: STORY_W, height: STORY_H });
-      downloadDataUrl(png, `story-${fileSlug(preset.name, "guild")}.png`);
+      const png = await captureNode(canvasRef.current, { width: layout.W, height: layout.H });
+      downloadDataUrl(png, `${FILE_PREFIX[format]}-${fileSlug(preset.name, "guild")}.png`);
     } catch {
       setError("Não foi possível gerar a imagem. Tente de novo.");
     } finally {
@@ -136,8 +141,20 @@ function Editor({ preset, guild, onBack }: { preset: Preset; guild: Guild; onBac
           </div>
         </div>
         <Button onClick={download} disabled={exporting}>
-          <Download /> {exporting ? "Gerando…" : "Baixar PNG"}
+          <Download /> {exporting ? "Gerando…" : format === "story" ? "Baixar story" : "Baixar post"}
         </Button>
+      </div>
+
+      <div className="mb-5 flex flex-col gap-1.5 sm:max-w-xl">
+        <span className="text-sm font-bold text-tinta">Formato</span>
+        <Segmented
+          name="format"
+          legend="Formato"
+          value={format}
+          onChange={setFormat}
+          options={FORMATS.map((f) => ({ value: f, label: `${FORMAT_INFO[f].label} · ${FORMAT_INFO[f].short}` }))}
+        />
+        <p className="text-xs text-cinza">O mesmo conteúdo serve para os três: troque e baixe de novo para ter story e post.</p>
       </div>
       {error && <p className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
 
@@ -157,13 +174,22 @@ function Editor({ preset, guild, onBack }: { preset: Preset; guild: Guild; onBac
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
         <div className={cn(view !== "edit" && "max-lg:hidden")}>
           <Card title="Conteúdo">
-            <StoryForm story={story} onChange={setStory} />
+            <StoryForm story={story} onChange={setStory} layout={layout} />
           </Card>
         </div>
         {/* Sempre montada (só escondida no celular) para o PNG funcionar em qualquer aba. */}
         <div className={cn("flex flex-col gap-3 lg:sticky lg:top-6", view !== "preview" && "max-lg:hidden")}>
-          <ScaledStory story={story} guild={guild} canvasRef={canvasRef} showSafeArea={safeArea} className="mx-auto w-full max-w-[420px] rounded-[1.75rem] shadow-xl" />
-          <Checkbox label="Mostrar áreas que o Instagram cobre" checked={safeArea} onChange={(e) => setSafeArea(e.target.checked)} className="justify-center text-sm" />
+          <ScaledStory
+            story={story}
+            guild={guild}
+            format={format}
+            canvasRef={canvasRef}
+            showSafeArea={safeArea}
+            className={cn("mx-auto w-full rounded-[1.75rem] shadow-xl", format === "story" ? "max-w-[420px]" : "max-w-[480px]")}
+          />
+          {format === "story" && (
+            <Checkbox label="Mostrar áreas que o Instagram cobre" checked={safeArea} onChange={(e) => setSafeArea(e.target.checked)} className="justify-center text-sm" />
+          )}
         </div>
       </div>
     </main>

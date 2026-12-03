@@ -1,16 +1,16 @@
 import { Divider, Emblem, Handle } from "../decorations";
-import { display, PALETTES } from "../theme";
+import { display, PALETTES, type Layout } from "../theme";
 import type { Guild, StoryDataMap } from "../types";
 import { Frame } from "./frame";
 
-export function NoticeStory({ data, guild }: { data: StoryDataMap["notice"]; guild: Guild }) {
+export function NoticeStory({ data, guild, layout }: { data: StoryDataMap["notice"]; guild: Guild; layout: Layout }) {
   const p = PALETTES[data.theme];
   return (
-    <Frame palette={p}>
+    <Frame palette={p} layout={layout}>
       {guild.logo ? (
-        <img src={guild.logo} alt="" style={{ width: 320, height: 320, borderRadius: 64, objectFit: "cover", border: `8px solid ${p.line}` }} />
+        <img src={guild.logo} alt="" style={{ width: 320 - layout.shrink, height: 320 - layout.shrink, borderRadius: 64, objectFit: "cover", border: `8px solid ${p.line}` }} />
       ) : (
-        <Emblem size={340} blade={p.ink} />
+        <Emblem size={340 - layout.shrink} />
       )}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 34 }}>
         {data.kicker && (

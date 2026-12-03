@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { BRAND, display, type Palette } from "./theme";
+import { display, type Palette } from "./theme";
 import { cropOf } from "./photo-crop-math";
 import type { Guild, Photo as PhotoT } from "./types";
 
@@ -53,27 +53,9 @@ export function Divider({ color, width = 520, style }: { color: string; width?: 
   );
 }
 
-/** Escudo com duas espadas cruzadas e a sigla VG, como no brasão da guild. */
-export function Emblem({ size = 320, blade }: { size?: number; blade: string }) {
-  // Escudo sempre nas cores do brasão: terracota com borda e sigla douradas.
-  const shield = BRAND.terracota;
-  const rim = BRAND.ouro;
-  return (
-    <svg aria-hidden width={size} height={size} viewBox="0 0 200 200">
-      <g stroke={blade} strokeWidth={8} strokeLinecap="round">
-        <line x1={32} y1={32} x2={160} y2={160} />
-        <line x1={168} y1={32} x2={40} y2={160} />
-        <line x1={140} y1={168} x2={168} y2={140} />
-        <line x1={32} y1={140} x2={60} y2={168} />
-      </g>
-      <circle cx={172} cy={172} r={9} fill={blade} />
-      <circle cx={28} cy={172} r={9} fill={blade} />
-      <path d="M100 40 L150 58 V105 C150 140 128 160 100 172 C72 160 50 140 50 105 V58 Z" fill={shield} stroke={rim} strokeWidth={7} />
-      <text x={100} y={124} textAnchor="middle" fill={rim} fontSize={44} fontWeight={700} style={{ fontFamily: "var(--font-display)" }}>
-        VG
-      </text>
-    </svg>
-  );
+/** Escudo oficial da Valley Guardians (public/vg-emblem.png, fundo transparente). */
+export function Emblem({ size = 320 }: { size?: number }) {
+  return <img src="/vg-emblem.png" alt="" width={size} height={size} style={{ width: size, height: size, display: "block", objectFit: "contain" }} />;
 }
 
 /** Selo circular com texto em volta. */
@@ -129,7 +111,7 @@ export function Brand({ guild, palette }: { guild: Guild; palette: Palette }) {
       {guild.logo ? (
         <img src={guild.logo} alt="" width={84} height={84} style={{ width: 84, height: 84, borderRadius: 22, objectFit: "cover" }} />
       ) : (
-        <Emblem size={84} blade={palette.ink} />
+        <Emblem size={84} />
       )}
       {guild.name.trim() && <span style={{ ...display, fontSize: 46, color: palette.ink }}>{guild.name}</span>}
     </div>
@@ -166,7 +148,7 @@ export function Photo({ photo, palette, style }: { photo: PhotoT | null | undefi
     return (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", background: palette.surface, ...style }}>
         <div style={{ opacity: 0.9 }}>
-          <Emblem size={240} blade={palette.surfaceInk} />
+          <Emblem size={240} />
         </div>
       </div>
     );

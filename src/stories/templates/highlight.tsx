@@ -1,16 +1,16 @@
 import { Brand, Divider, Handle, Photo, Seal } from "../decorations";
-import { display, PALETTES } from "../theme";
+import { display, PALETTES, type Layout } from "../theme";
 import type { Guild, StoryDataMap } from "../types";
 import { Frame } from "./frame";
 
-export function HighlightStory({ data, guild }: { data: StoryDataMap["highlight"]; guild: Guild }) {
+export function HighlightStory({ data, guild, layout }: { data: StoryDataMap["highlight"]; guild: Guild; layout: Layout }) {
   const p = PALETTES[data.theme];
   return (
-    <Frame palette={p}>
+    <Frame palette={p} layout={layout}>
       <Brand guild={guild} palette={p} />
       <div style={{ position: "relative", marginTop: 10 }}>
         <div style={{ padding: 22, background: p.line, borderRadius: 40, transform: "rotate(-2deg)", boxShadow: `0 40px 80px ${p.shadow}` }}>
-          <Photo photo={data.photo} palette={p} style={{ width: 700, height: 700, borderRadius: 24 }} />
+          <Photo photo={data.photo} palette={p} style={{ width: 700 - layout.shrink, height: 700 - layout.shrink, borderRadius: 24 }} />
         </div>
         {data.seal && data.sealText.trim() && (
           <div style={{ position: "absolute", right: -70, bottom: -60, transform: "rotate(12deg)" }}>

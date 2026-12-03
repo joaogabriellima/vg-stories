@@ -1,6 +1,7 @@
 # Stories da Guild
 
-Gerador de stories para o Instagram (PNG 1080 × 1920). Roda todo no navegador:
+Gerador de stories (1080 × 1920) e posts do feed (quadrado 1080 × 1080 e retrato
+1080 × 1350) para o Instagram. Roda todo no navegador:
 sem servidor e sem banco. As fotos importadas nunca saem do aparelho.
 
 ## Rodar

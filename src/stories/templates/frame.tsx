@@ -1,26 +1,33 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Backdrop, Corners } from "../decorations";
-import { SAFE_BOTTOM, SAFE_TOP, STORY_H, STORY_W, type Palette } from "../theme";
+import type { Layout, Palette } from "../theme";
 
-/** Fundo do story e a coluna de conteúdo dentro da área segura do Instagram. */
+/**
+ * Fundo do story/post e a coluna de conteúdo. No story a coluna fica na área
+ * segura do Instagram; nos posts ela ocupa quase tudo e é desenhada em escala
+ * reduzida (ver Layout em theme.ts), então os layouts usam as mesmas medidas.
+ */
 export function Frame({
   palette,
+  layout,
   children,
   contentStyle,
   background,
 }: {
   palette: Palette;
+  layout: Layout;
   children: ReactNode;
   contentStyle?: CSSProperties;
-  /** Camada entre a cor de fundo e a textura (ex.: uma foto ocupando o story todo). */
+  /** Camada entre a cor de fundo e a textura, nas medidas reais do canvas (ex.: uma foto de fundo). */
   background?: ReactNode;
 }) {
+  const compact = layout.format !== "story";
   return (
     <div
       style={{
         position: "relative",
-        width: STORY_W,
-        height: STORY_H,
+        width: layout.W,
+        height: layout.H,
         overflow: "hidden",
         background: palette.bg,
         color: palette.ink,
@@ -29,14 +36,16 @@ export function Frame({
     >
       {background}
       <Backdrop palette={palette} />
-      <Corners color={palette.line} />
+      <Corners color={palette.line} inset={compact ? 28 : 44} size={compact ? 80 : 110} />
       <div
         style={{
           position: "absolute",
-          left: 90,
-          right: 90,
-          top: SAFE_TOP,
-          bottom: SAFE_BOTTOM,
+          left: layout.padX,
+          top: layout.padTop,
+          width: layout.innerW,
+          height: layout.innerH,
+          transform: layout.scale === 1 ? undefined : `scale(${layout.scale})`,
+          transformOrigin: "top left",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",

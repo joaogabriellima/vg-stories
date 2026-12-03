@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Handle, Photo } from "../decorations";
-import { display, PALETTES, type Palette } from "../theme";
+import { display, PALETTES, type Palette, type Layout } from "../theme";
 import type { Guild, Photo as PhotoT, StoryDataMap } from "../types";
 import { Frame } from "./frame";
 
@@ -57,19 +57,23 @@ function Polaroid({ slot, photo, palette }: { slot: Slot; photo: PhotoT | undefi
   );
 }
 
-export function MosaicStory({ data, guild }: { data: StoryDataMap["mosaic"]; guild: Guild }) {
+export function MosaicStory({ data, guild, layout }: { data: StoryDataMap["mosaic"]; guild: Guild; layout: Layout }) {
   const p = PALETTES[data.theme];
   const count = Math.min(4, Math.max(1, data.photos.length || 2));
+  const k = (860 - layout.shrink) / 860;
   return (
-    <Frame palette={p}>
+    <Frame palette={p} layout={layout}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
         <h2 style={{ ...display, fontSize: data.title.length > 18 ? 78 : 96, margin: 0 }}>{data.title}</h2>
         {data.subtitle && <p style={{ fontSize: 42, lineHeight: 1.3, color: p.muted, margin: 0, maxWidth: 840 }}>{data.subtitle}</p>}
       </div>
-      <div style={{ position: "relative", width: 900, height: 860 }}>
-        {LAYOUTS[count].map((slot, i) => (
-          <Polaroid key={i} slot={slot} photo={data.photos[i]} palette={p} />
-        ))}
+      {/* Nos posts a área das polaroids encolhe por inteiro, mantendo a composição. */}
+      <div style={{ width: 900 * k, height: 860 * k }}>
+        <div style={{ position: "relative", width: 900, height: 860, transform: k === 1 ? undefined : `scale(${k})`, transformOrigin: "top left" }}>
+          {LAYOUTS[count].map((slot, i) => (
+            <Polaroid key={i} slot={slot} photo={data.photos[i]} palette={p} />
+          ))}
+        </div>
       </div>
       <Handle handle={guild.handle} palette={p} />
     </Frame>

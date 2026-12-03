@@ -7,6 +7,64 @@ export const STORY_H = 1920;
 export const SAFE_TOP = 250;
 export const SAFE_BOTTOM = 340;
 
+/** Formatos de saída: story (9:16) e posts do feed, quadrado (1:1) e retrato (4:5). */
+export const FORMATS = ["story", "square", "portrait"] as const;
+export type Format = (typeof FORMATS)[number];
+
+export const FORMAT_INFO: Record<Format, { label: string; short: string }> = {
+  story: { label: "Story", short: "9:16" },
+  square: { label: "Post quadrado", short: "1:1" },
+  portrait: { label: "Post retrato", short: "4:5" },
+};
+
+/**
+ * Medidas de um formato. Os layouts são desenhados numa coluna de conteúdo
+ * de ~900 × 1330 px (a área segura do story). Nos posts não há barras do
+ * Instagram por cima, então as margens são menores e a coluna é desenhada em
+ * escala reduzida (scale) para caber; innerW/innerH são o tamanho da coluna
+ * antes da escala. shrink: quanto a coluna é mais baixa que a do story, para
+ * os layouts encolherem a foto principal nessa medida.
+ */
+export type Layout = {
+  format: Format;
+  W: number;
+  H: number;
+  padTop: number;
+  padBottom: number;
+  padX: number;
+  scale: number;
+  innerW: number;
+  innerH: number;
+  /** Distância (antes da escala) da coluna até a borda do canvas, para elementos de ponta a ponta. */
+  bleed: number;
+  shrink: number;
+};
+
+const STORY_INNER_H = STORY_H - SAFE_TOP - SAFE_BOTTOM;
+
+function makeLayout(format: Format, W: number, H: number, padTop: number, padBottom: number, padX: number, scale: number): Layout {
+  const innerH = (H - padTop - padBottom) / scale;
+  return {
+    format,
+    W,
+    H,
+    padTop,
+    padBottom,
+    padX,
+    scale,
+    innerW: (W - 2 * padX) / scale,
+    innerH,
+    bleed: padX / scale,
+    shrink: Math.max(0, Math.round(STORY_INNER_H - innerH)),
+  };
+}
+
+export const LAYOUTS: Record<Format, Layout> = {
+  story: makeLayout("story", STORY_W, STORY_H, SAFE_TOP, SAFE_BOTTOM, 90, 1),
+  square: makeLayout("square", 1080, 1080, 56, 56, 56, 0.78),
+  portrait: makeLayout("portrait", 1080, 1350, 64, 64, 64, 0.88),
+};
+
 export type Palette = {
   bg: string;
   ink: string;

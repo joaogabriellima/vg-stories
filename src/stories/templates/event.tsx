@@ -1,19 +1,19 @@
 import { Brand, Handle, Photo } from "../decorations";
-import { display, PALETTES } from "../theme";
+import { display, PALETTES, type Layout } from "../theme";
 import type { Guild, StoryDataMap } from "../types";
 import { Frame } from "./frame";
 
-export function EventStory({ data, guild }: { data: StoryDataMap["event"]; guild: Guild }) {
+export function EventStory({ data, guild, layout }: { data: StoryDataMap["event"]; guild: Guild; layout: Layout }) {
   const p = PALETTES[data.theme];
   const notch = { position: "absolute" as const, top: 386, width: 84, height: 84, borderRadius: 999, background: p.bg };
   const label = { fontSize: 26, fontWeight: 900, letterSpacing: "0.16em", textTransform: "uppercase" as const, opacity: 0.65 };
 
   return (
-    <Frame palette={p}>
+    <Frame palette={p} layout={layout}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 30 }}>
         {data.photo ? (
           <div style={{ padding: 12, background: p.line, borderRadius: 999, boxShadow: `0 20px 40px ${p.shadow}` }}>
-            <Photo photo={data.photo} palette={p} style={{ width: 280, height: 280, borderRadius: 999 }} />
+            <Photo photo={data.photo} palette={p} style={{ width: 280 - layout.shrink, height: 280 - layout.shrink, borderRadius: 999 }} />
           </div>
         ) : (
           <Brand guild={guild} palette={p} />

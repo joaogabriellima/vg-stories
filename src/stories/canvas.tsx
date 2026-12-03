@@ -7,21 +7,22 @@ import { MosaicStory } from "./templates/mosaic";
 import { NoticeStory } from "./templates/notice";
 import { SpotlightStory } from "./templates/spotlight";
 import { WideStory } from "./templates/wide";
-import { SAFE_BOTTOM, SAFE_TOP, STORY_H, STORY_W } from "./theme";
+import { LAYOUTS, SAFE_BOTTOM, SAFE_TOP, STORY_H, type Format } from "./theme";
 import type { Guild, Story } from "./types";
 
-/** O story em tamanho real (1080 × 1920). É este nó que vira PNG. */
-export function StoryCanvas({ story, guild, ref }: { story: Story; guild: Guild; ref?: Ref<HTMLDivElement> }) {
+/** O story/post em tamanho real (ex.: 1080 × 1920). É este nó que vira PNG. */
+export function StoryCanvas({ story, guild, format = "story", ref }: { story: Story; guild: Guild; format?: Format; ref?: Ref<HTMLDivElement> }) {
+  const layout = LAYOUTS[format];
   return (
-    <div ref={ref} style={{ width: STORY_W, height: STORY_H }}>
-      {story.template === "highlight" && <HighlightStory data={story.data} guild={guild} />}
-      {story.template === "spotlight" && <SpotlightStory data={story.data} guild={guild} />}
-      {story.template === "wide" && <WideStory data={story.data} guild={guild} />}
-      {story.template === "backdrop" && <BackdropStory data={story.data} guild={guild} />}
-      {story.template === "achievement" && <AchievementStory data={story.data} guild={guild} />}
-      {story.template === "mosaic" && <MosaicStory data={story.data} guild={guild} />}
-      {story.template === "notice" && <NoticeStory data={story.data} guild={guild} />}
-      {story.template === "event" && <EventStory data={story.data} guild={guild} />}
+    <div ref={ref} style={{ width: layout.W, height: layout.H }}>
+      {story.template === "highlight" && <HighlightStory data={story.data} guild={guild} layout={layout} />}
+      {story.template === "spotlight" && <SpotlightStory data={story.data} guild={guild} layout={layout} />}
+      {story.template === "wide" && <WideStory data={story.data} guild={guild} layout={layout} />}
+      {story.template === "backdrop" && <BackdropStory data={story.data} guild={guild} layout={layout} />}
+      {story.template === "achievement" && <AchievementStory data={story.data} guild={guild} layout={layout} />}
+      {story.template === "mosaic" && <MosaicStory data={story.data} guild={guild} layout={layout} />}
+      {story.template === "notice" && <NoticeStory data={story.data} guild={guild} layout={layout} />}
+      {story.template === "event" && <EventStory data={story.data} guild={guild} layout={layout} />}
     </div>
   );
 }
@@ -34,35 +35,39 @@ export function StoryCanvas({ story, guild, ref }: { story: Story; guild: Guild;
 export function ScaledStory({
   story,
   guild,
+  format = "story",
   canvasRef,
   showSafeArea = false,
   className,
 }: {
   story: Story;
   guild: Guild;
+  format?: Format;
   canvasRef?: Ref<HTMLDivElement>;
   showSafeArea?: boolean;
   className?: string;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
+  const { W, H } = LAYOUTS[format];
 
   useLayoutEffect(() => {
     const el = boxRef.current;
     if (!el) return;
-    const update = () => setScale(el.clientWidth / STORY_W);
+    const update = () => setScale(el.clientWidth / W);
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [W]);
 
   return (
-    <div ref={boxRef} className={className} style={{ position: "relative", aspectRatio: `${STORY_W} / ${STORY_H}`, overflow: "hidden" }}>
-      <div style={{ width: STORY_W, height: STORY_H, transform: `scale(${scale})`, transformOrigin: "top left", visibility: scale ? "visible" : "hidden" }}>
-        <StoryCanvas story={story} guild={guild} ref={canvasRef} />
+    <div ref={boxRef} className={className} style={{ position: "relative", aspectRatio: `${W} / ${H}`, overflow: "hidden" }}>
+      <div style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: "top left", visibility: scale ? "visible" : "hidden" }}>
+        <StoryCanvas story={story} guild={guild} format={format} ref={canvasRef} />
       </div>
-      {showSafeArea && (
+      {/* Só o story tem barras do Instagram por cima; nos posts não há o que mostrar. */}
+      {showSafeArea && format === "story" && (
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="absolute inset-x-0 top-0 border-b-2 border-dashed border-white/80 bg-black/30" style={{ height: `${(SAFE_TOP / STORY_H) * 100}%` }} />
           <div className="absolute inset-x-0 bottom-0 border-t-2 border-dashed border-white/80 bg-black/30" style={{ height: `${(SAFE_BOTTOM / STORY_H) * 100}%` }} />

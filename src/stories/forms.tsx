@@ -2,34 +2,35 @@ import { Plus, Trash2 } from "lucide-react";
 import { cn } from "../lib/export-image";
 import { Button, Checkbox, Field, Input, Segmented, Textarea } from "../ui";
 import { PhotoField } from "./photo-field";
-import { PALETTES, THEME_LABEL } from "./theme";
+import { PALETTES, THEME_LABEL, type Layout } from "./theme";
 import { achievementPhotoSize } from "./templates/achievement";
 import { backdropPhotoSize } from "./templates/backdrop";
-import { SPOTLIGHT_ASPECT } from "./templates/spotlight";
+import { spotlightPhotoSize } from "./templates/spotlight";
 import { widePhotoSize } from "./templates/wide";
 import { THEMES, type Ratio, type Story, type StoryDataMap, type Template, type Theme } from "./types";
 
-type FormProps<K extends Template> = { data: StoryDataMap[K]; onChange: (data: StoryDataMap[K]) => void };
+/** layout: o formato escolhido (story ou post), para o ajuste de foto usar a moldura certa. */
+type FormProps<K extends Template> = { data: StoryDataMap[K]; onChange: (data: StoryDataMap[K]) => void; layout: Layout };
 
 /** Formulário do modelo do story. */
-export function StoryForm({ story, onChange }: { story: Story; onChange: (story: Story) => void }) {
+export function StoryForm({ story, onChange, layout }: { story: Story; onChange: (story: Story) => void; layout: Layout }) {
   switch (story.template) {
     case "highlight":
-      return <HighlightForm data={story.data} onChange={(data) => onChange({ template: "highlight", data })} />;
+      return <HighlightForm data={story.data} layout={layout} onChange={(data) => onChange({ template: "highlight", data })} />;
     case "spotlight":
-      return <SpotlightForm data={story.data} onChange={(data) => onChange({ template: "spotlight", data })} />;
+      return <SpotlightForm data={story.data} layout={layout} onChange={(data) => onChange({ template: "spotlight", data })} />;
     case "wide":
-      return <WideForm data={story.data} onChange={(data) => onChange({ template: "wide", data })} />;
+      return <WideForm data={story.data} layout={layout} onChange={(data) => onChange({ template: "wide", data })} />;
     case "backdrop":
-      return <BackdropForm data={story.data} onChange={(data) => onChange({ template: "backdrop", data })} />;
+      return <BackdropForm data={story.data} layout={layout} onChange={(data) => onChange({ template: "backdrop", data })} />;
     case "achievement":
-      return <AchievementForm data={story.data} onChange={(data) => onChange({ template: "achievement", data })} />;
+      return <AchievementForm data={story.data} layout={layout} onChange={(data) => onChange({ template: "achievement", data })} />;
     case "mosaic":
-      return <MosaicForm data={story.data} onChange={(data) => onChange({ template: "mosaic", data })} />;
+      return <MosaicForm data={story.data} layout={layout} onChange={(data) => onChange({ template: "mosaic", data })} />;
     case "notice":
-      return <NoticeForm data={story.data} onChange={(data) => onChange({ template: "notice", data })} />;
+      return <NoticeForm data={story.data} layout={layout} onChange={(data) => onChange({ template: "notice", data })} />;
     case "event":
-      return <EventForm data={story.data} onChange={(data) => onChange({ template: "event", data })} />;
+      return <EventForm data={story.data} layout={layout} onChange={(data) => onChange({ template: "event", data })} />;
   }
 }
 
@@ -107,6 +108,7 @@ function PhotoStoryFields<T extends StoryDataMap["spotlight"]>({
   onChange: (data: T) => void;
   photoHint: string;
   aspect: number;
+  layout?: Layout;
   /** Formatos que o layout oferece (só nos que deixam escolher). */
   ratios?: { value: Ratio; label: string }[];
 }) {
@@ -138,7 +140,7 @@ function PhotoStoryFields<T extends StoryDataMap["spotlight"]>({
 function SpotlightForm(props: FormProps<"spotlight">) {
   return (
     <div className="flex flex-col gap-4">
-      <PhotoStoryFields {...props} aspect={SPOTLIGHT_ASPECT} photoHint="Fotos em pé ou quadradas ficam melhores. Use o ajuste para escolher o que aparece." />
+      <PhotoStoryFields {...props} aspect={aspectOf(spotlightPhotoSize(props.layout))} photoHint="Fotos em pé ou quadradas ficam melhores. Use o ajuste para escolher o que aparece." />
     </div>
   );
 }
@@ -148,7 +150,7 @@ function WideForm(props: FormProps<"wide">) {
     <div className="flex flex-col gap-4">
       <PhotoStoryFields
         {...props}
-        aspect={aspectOf(widePhotoSize(props.data))}
+        aspect={aspectOf(widePhotoSize(props.data, props.layout))}
         ratios={[
           { value: "original", label: "Original" },
           { value: "16:9", label: "16:9" },
@@ -165,7 +167,7 @@ function BackdropForm(props: FormProps<"backdrop">) {
     <div className="flex flex-col gap-4">
       <PhotoStoryFields
         {...props}
-        aspect={aspectOf(backdropPhotoSize(props.data))}
+        aspect={aspectOf(backdropPhotoSize(props.data, props.layout))}
         ratios={[
           { value: "original", label: "Original" },
           { value: "1:1", label: "Quadrado" },
@@ -193,7 +195,7 @@ function BackdropForm(props: FormProps<"backdrop">) {
   );
 }
 
-function AchievementForm({ data, onChange }: FormProps<"achievement">) {
+function AchievementForm({ data, onChange, layout }: FormProps<"achievement">) {
   const set = useSet(data, onChange);
   const setDetail = (id: string, patch: Partial<StoryDataMap["achievement"]["details"][number]>) =>
     set("details", data.details.map((d) => (d.id === id ? { ...d, ...patch } : d)));
@@ -202,7 +204,7 @@ function AchievementForm({ data, onChange }: FormProps<"achievement">) {
       <ThemePicker value={data.theme} onChange={(t) => set("theme", t)} />
       <TextField label="Selo" optional max={30} hint="Ex.: Level up!, Novo membro" value={data.kicker} onChange={(v) => set("kicker", v)} />
       <TextField label="Título" max={40} hint="Ex.: nome do char" value={data.title} onChange={(v) => set("title", v)} />
-      <PhotoField label="Foto" aspect={aspectOf(achievementPhotoSize(data))} value={data.photo} onChange={(v) => set("photo", v)} />
+      <PhotoField label="Foto" aspect={aspectOf(achievementPhotoSize(data, layout))} value={data.photo} onChange={(v) => set("photo", v)} />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-sm font-bold text-tinta">Detalhes (até 3)</legend>
         {data.details.map((d, i) => (
