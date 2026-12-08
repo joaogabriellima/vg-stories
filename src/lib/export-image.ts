@@ -9,13 +9,6 @@ export async function captureNode(node: HTMLElement, size: { width: number; heig
   return toPng(node, options);
 }
 
-export function downloadDataUrl(dataUrl: string, filename: string) {
-  const link = document.createElement("a");
-  link.download = filename;
-  link.href = dataUrl;
-  link.click();
-}
-
 /** "Boss derrotado!" → "boss-derrotado" (para nomes de arquivo). */
 export function fileSlug(text: string, fallback: string) {
   const slug = text

@@ -1,6 +1,7 @@
 import { ChevronLeft, Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { captureNode, cn, downloadDataUrl, fileSlug } from "./lib/export-image";
+import { captureNode, cn, fileSlug } from "./lib/export-image";
+import { saveImage } from "./lib/save-image";
 import { DEFAULT_GUILD, PRESETS } from "./presets";
 import { ScaledStory } from "./stories/canvas";
 import { StoryForm } from "./stories/forms";
@@ -120,7 +121,7 @@ function Editor({ preset, guild, onBack }: { preset: Preset; guild: Guild; onBac
     setError(null);
     try {
       const png = await captureNode(canvasRef.current, { width: layout.W, height: layout.H });
-      downloadDataUrl(png, `${FILE_PREFIX[format]}-${fileSlug(preset.name, "guild")}.png`);
+      saveImage(png, `${FILE_PREFIX[format]}-${fileSlug(preset.name, "guild")}.png`, { title: format === "story" ? "Seu story está pronto" : "Seu post está pronto" });
     } catch {
       setError("Não foi possível gerar a imagem. Tente de novo.");
     } finally {
