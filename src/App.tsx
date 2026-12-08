@@ -1,6 +1,6 @@
 import { ChevronLeft, Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { captureNode, cn, fileSlug } from "./lib/export-image";
+import { captureNode, cn, ensureVisible, fileSlug } from "./lib/export-image";
 import { saveImage } from "./lib/save-image";
 import { DEFAULT_GUILD, PRESETS } from "./presets";
 import { ScaledStory } from "./stories/canvas";
@@ -120,6 +120,7 @@ function Editor({ preset, guild, onBack }: { preset: Preset; guild: Guild; onBac
     setExporting(true);
     setError(null);
     try {
+      await ensureVisible(canvasRef.current, () => setView("preview"));
       const png = await captureNode(canvasRef.current, { width: layout.W, height: layout.H });
       saveImage(png, `${FILE_PREFIX[format]}-${fileSlug(preset.name, "guild")}.png`, { title: format === "story" ? "Seu story está pronto" : "Seu post está pronto" });
     } catch {
@@ -173,13 +174,13 @@ function Editor({ preset, guild, onBack }: { preset: Preset; guild: Guild; onBac
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
-        <div className={cn(view !== "edit" && "max-lg:hidden")}>
+        <div className={cn("min-w-0", view !== "edit" && "max-lg:hidden")}>
           <Card title="Conteúdo">
             <StoryForm story={story} onChange={setStory} layout={layout} />
           </Card>
         </div>
         {/* Sempre montada (só escondida no celular) para o PNG funcionar em qualquer aba. */}
-        <div className={cn("flex flex-col gap-3 lg:sticky lg:top-6", view !== "preview" && "max-lg:hidden")}>
+        <div className={cn("flex min-w-0 flex-col gap-3 lg:sticky lg:top-6", view !== "preview" && "max-lg:hidden")}>
           <ScaledStory
             story={story}
             guild={guild}
